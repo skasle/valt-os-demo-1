@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Valt OS — Private Market Intelligence</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f2f1ec;
+      --color-background-tertiary: #e8e7e1;
+      --color-text-primary: #1a1a18;
+      --color-text-secondary: #666660;
+      --color-text-tertiary: #9a9a94;
+      --color-border-tertiary: rgba(0,0,0,0.09);
+      --color-border-secondary: rgba(0,0,0,0.16);
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1c1c1a;
+        --color-background-secondary: #252522;
+        --color-background-tertiary: #2e2e2b;
+        --color-text-primary: #f0efe8;
+        --color-text-secondary: #a0a09a;
+        --color-text-tertiary: #686862;
+        --color-border-tertiary: rgba(255,255,255,0.08);
+        --color-border-secondary: rgba(255,255,255,0.14);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-background-tertiary);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.22;}}
+    @keyframes micpulse{0%,100%{transform:translateY(-50%) scale(1);}50%{transform:translateY(-50%) scale(1.2);}}
+    @keyframes fi{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+    .shell{width:100%;max-width:960px;border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary);display:flex;flex-direction:column;height:calc(100vh - 48px);min-height:580px;}
+    .topbar{display:flex;align-items:center;gap:6px;padding:0 16px;height:34px;border-bottom:.5px solid var(--color-border-tertiary);flex-shrink:0;}
+    .brand{font-size:12px;font-weight:500;color:var(--color-text-primary);letter-spacing:-.3px;}
+    .brand em{font-style:normal;color:#1D9E75;}
+    .tsep{width:1px;height:10px;background:var(--color-border-tertiary);margin:0 4px;}
+    .tni{font-size:10px;color:var(--color-text-tertiary);cursor:pointer;padding:2px 4px;font-family:var(--font-sans);}
+    .tni:hover{color:var(--color-text-secondary);}
+    .tni.on{color:#1D9E75;font-weight:500;}
+    .tspc{flex:1;}
+    .alive{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--color-text-tertiary);}
+    .alit{width:5px;height:5px;border-radius:50%;background:#1D9E75;animation:pulse 2.4s infinite;}
+    .av{width:18px;height:18px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:500;color:#3C3489;margin-left:4px;}
+    .jbar{padding:12px 16px 10px;border-bottom:.5px solid var(--color-border-tertiary);flex-shrink:0;}
+    .bc{font-size:10px;color:var(--color-text-tertiary);margin-bottom:5px;display:none;}
+    .bback{color:#1D9E75;cursor:pointer;}
+    .jrow{display:flex;gap:9px;align-items:flex-start;}
+    .jdot{width:6px;height:6px;border-radius:50%;background:#1D9E75;margin-top:4px;flex-shrink:0;animation:pulse 2.4s infinite;}
+    .jtxt{flex:1;}
+    .jlbl{font-size:8px;letter-spacing:.8px;text-transform:uppercase;color:#1D9E75;font-weight:500;margin-bottom:3px;}
+    .jstmt{font-size:15px;font-weight:500;color:var(--color-text-primary);line-height:1.35;}
+    .jsub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4;}
+    .canvas{flex:1;overflow-y:auto;padding:12px 16px;}
+    .sstrip{display:flex;margin-bottom:12px;border-bottom:.5px solid var(--color-border-tertiary);padding-bottom:10px;}
+    .sstat{flex:1;text-align:center;border-right:.5px solid var(--color-border-tertiary);padding:0 6px;}
+    .sstat:last-child{border-right:none;}
+    .ssn{font-size:20px;font-weight:500;color:var(--color-text-primary);}
+    .ssl{font-size:9px;color:var(--color-text-tertiary);margin-top:1px;}
+    .ssn-r{color:#E24B4A;}
+    .zone{margin-bottom:11px;padding-left:12px;border-left:2px solid var(--color-border-tertiary);}
+    .zone-on{border-left-color:#1D9E75;}.zone-warn{border-left-color:#EF9F27;}.zone-urg{border-left-color:#E24B4A;}
+    .zlbl{font-size:8px;text-transform:uppercase;letter-spacing:.7px;color:var(--color-text-tertiary);font-weight:500;margin-bottom:6px;}
+    .hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:.5px solid var(--color-border-tertiary);}
+    .hrow:last-child{border-bottom:none;}
+    .hdata{flex:1;min-width:0;}
+    .hp{font-size:12px;font-weight:500;color:var(--color-text-primary);}
+    .hs{font-size:10px;color:var(--color-text-tertiary);margin-top:2px;line-height:1.35;}
+    .hacts{display:flex;gap:3px;flex-shrink:0;padding-top:2px;}
+    .ha{font-size:10px;padding:1px 5px;border-radius:3px;background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;white-space:nowrap;user-select:none;}
+    .ha:hover{color:var(--color-text-primary);}
+    .ha-r{color:#A32D2D;}.ha-r:hover{color:#791F1F;}
+    .ha-a{color:#854F0B;}.ha-a:hover{color:#633806;}
+    .sdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+    .sd-g{background:#1D9E75;}.sd-a{background:#EF9F27;}.sd-r{background:#E24B4A;}.sd-p{background:#7F77DD;}.sd-b{background:#378ADD;}
+    .srow{display:flex;align-items:flex-start;gap:7px;padding:6px 0;border-bottom:.5px solid var(--color-border-tertiary);}
+    .srow:last-child{border-bottom:none;}
+    .srdata{flex:1;min-width:0;}
+    .srp{font-size:12px;font-weight:500;color:var(--color-text-primary);}
+    .srs{font-size:10px;color:var(--color-text-tertiary);margin-top:1px;line-height:1.35;}
+    .pbar{height:3px;border-radius:2px;background:var(--color-background-secondary);overflow:hidden;margin-top:4px;}
+    .pbf{height:100%;border-radius:2px;}
+    .frow{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:.5px solid var(--color-border-tertiary);}
+    .frow:last-child{border-bottom:none;}
+    .fl{flex:1;font-size:11px;font-weight:500;color:var(--color-text-primary);}
+    .fw{width:84px;flex-shrink:0;}
+    .fa{font-size:10px;color:var(--color-text-tertiary);width:52px;text-align:right;flex-shrink:0;}
+    .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;}
+    .pathav{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;flex-shrink:0;}
+    .pinfo{flex:1;}.pnm{font-size:12px;font-weight:500;color:var(--color-text-primary);}.prl{font-size:10px;color:var(--color-text-tertiary);}
+    .pbadge{font-size:9px;padding:1px 5px;border-radius:3px;background:var(--color-background-secondary);color:var(--color-text-tertiary);}
+    .pconn{font-size:10px;color:var(--color-text-tertiary);padding:2px 0 2px 12px;display:flex;align-items:center;gap:5px;}
+    .pcline{width:1px;height:11px;background:var(--color-border-secondary);}
+    .flagz{padding:8px 10px;border-radius:var(--border-radius-md);margin-bottom:5px;}
+    .flagz:last-child{margin-bottom:0;}
+    .fzr{background:#FCEBEB;}.fzr .fzt{font-size:11px;font-weight:500;color:#791F1F;margin-bottom:2px;}.fzr .fzb{font-size:10px;color:#A32D2D;line-height:1.45;}
+    .fzg{background:#E1F5EE;}.fzg .fzt{font-size:11px;font-weight:500;color:#085041;margin-bottom:2px;}.fzg .fzb{font-size:10px;color:#0F6E56;line-height:1.45;}
+    .email-wrap{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);overflow:hidden;}
+    .ef{display:flex;padding:7px 13px;border-bottom:.5px solid var(--color-border-tertiary);}
+    .eflbl{font-size:10px;font-weight:500;color:var(--color-text-tertiary);width:48px;flex-shrink:0;}
+    .efval{font-size:12px;color:var(--color-text-primary);}
+    .ebody{padding:13px;font-size:12px;color:var(--color-text-primary);line-height:1.75;white-space:pre-line;}
+    .eacts{padding:8px 13px;border-top:.5px solid var(--color-border-tertiary);display:flex;gap:6px;}
+    .esend{padding:4px 11px;border-radius:var(--border-radius-md);background:#1D9E75;border:none;color:white;font-size:11px;font-weight:500;cursor:pointer;font-family:var(--font-sans);}
+    .eedit{padding:4px 11px;border-radius:var(--border-radius-md);background:var(--color-background-primary);border:.5px solid var(--color-border-secondary);color:var(--color-text-secondary);font-size:11px;cursor:pointer;font-family:var(--font-sans);}
+    .deal-hdr-row{display:flex;align-items:center;gap:10px;padding-bottom:10px;margin-bottom:4px;border-bottom:.5px solid var(--color-border-tertiary);}
+    .dlogo{width:28px;height:28px;border-radius:var(--border-radius-md);background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#0F6E56;flex-shrink:0;}
+    .dhname{font-size:14px;font-weight:500;color:var(--color-text-primary);}
+    .dhmeta{font-size:10px;color:var(--color-text-tertiary);}
+    .dhamt{margin-left:auto;text-align:right;}
+    .dhamtn{font-size:16px;font-weight:500;color:var(--color-text-primary);}
+    .dhamts{font-size:10px;color:#1D9E75;}
+    .cs{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:12px 14px;margin-bottom:10px;}
+    .ccr{display:flex;align-items:center;gap:4px;margin-bottom:10px;flex-wrap:wrap;}
+    .clbl{font-size:9px;color:var(--color-text-tertiary);margin-right:1px;}
+    .cbtn{font-size:9px;padding:1px 5px;border-radius:3px;background:transparent;color:var(--color-text-tertiary);cursor:pointer;font-family:var(--font-sans);}
+    .cbtn:hover{color:var(--color-text-secondary);background:var(--color-background-primary);}
+    .cbtn.on{background:var(--color-background-primary);color:#1D9E75;font-weight:500;}
+    .csep{width:1px;height:11px;background:var(--color-border-tertiary);margin:0 2px;}
+    .cw{position:relative;height:190px;}
+    .mr{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:.5px solid var(--color-border-tertiary);}
+    .mr:last-child{border-bottom:none;}
+    .mperf{font-size:13px;font-weight:500;width:40px;flex-shrink:0;text-align:right;}
+    .mname{font-size:11px;font-weight:500;color:var(--color-text-primary);}
+    .mnote{font-size:10px;color:var(--color-text-tertiary);margin-top:1px;line-height:1.35;}
+    .mtag{font-size:8px;padding:1px 4px;border-radius:2px;background:var(--color-background-secondary);color:var(--color-text-tertiary);margin-right:3px;}
+    .cecho{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);margin-bottom:10px;border-left:2px solid #1D9E75;}
+    .celbl{font-size:8px;text-transform:uppercase;letter-spacing:.6px;color:#1D9E75;font-weight:500;flex-shrink:0;}
+    .cetxt{font-size:11px;color:var(--color-text-secondary);font-style:italic;}
+    .ai{animation:fi .3s ease both;}
+    .pt{width:100%;border-collapse:collapse;}
+    .pt th{font-size:9px;font-weight:500;color:var(--color-text-tertiary);text-align:right;padding:4px 8px;border-bottom:.5px solid var(--color-border-tertiary);}
+    .pt th:first-child{text-align:left;width:36%;}
+    .pt td{padding:3px 8px;text-align:right;color:var(--color-text-primary);font-size:11px;}
+    .pt td:first-child{text-align:left;color:var(--color-text-secondary);padding-left:0;}
+    .ps td{font-size:8px;text-transform:uppercase;letter-spacing:.5px;color:var(--color-text-tertiary);padding-top:8px;padding-bottom:1px;}
+    .ptot td{font-weight:500;border-top:.5px solid var(--color-border-tertiary);}
+    .ptot td:first-child{color:var(--color-text-primary);}
+    .pe td{background:var(--color-background-secondary);font-weight:500;}
+    .pe td:first-child{color:var(--color-text-primary);}
+    .pm td{color:var(--color-text-tertiary);font-size:10px;}
+    .tg{color:#1D9E75;font-size:10px;font-weight:500;}
+    .ta{color:#854F0B;font-size:10px;font-weight:500;}
+    .tm{color:var(--color-text-tertiary);font-size:10px;}
+    .pig{background:#E1F5EE;padding:8px 10px;border-radius:var(--border-radius-md);}
+    .pig .pt2{font-size:10px;font-weight:500;color:#085041;margin-bottom:2px;}
+    .pig .pb{font-size:10px;color:#0F6E56;line-height:1.45;}
+    .pia{background:#FAEEDA;padding:8px 10px;border-radius:var(--border-radius-md);}
+    .pia .pt2{font-size:10px;font-weight:500;color:#633806;margin-bottom:2px;}
+    .pia .pb{font-size:10px;color:#854F0B;line-height:1.45;}
+    .cmdbar{border-top:.5px solid var(--color-border-tertiary);padding:7px 16px 10px;flex-shrink:0;}
+    .chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;}
+    .chip{font-size:9px;padding:1px 6px;border-radius:3px;background:var(--color-background-secondary);color:var(--color-text-tertiary);cursor:pointer;font-family:var(--font-sans);}
+    .chip:hover{color:var(--color-text-secondary);}
+    .irow{display:flex;gap:6px;align-items:center;}
+    .iwrap{flex:1;position:relative;}
+    .cinput{width:100%;border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:5px 28px 5px 10px;font-size:12px;font-family:var(--font-sans);background:var(--color-background-secondary);color:var(--color-text-primary);outline:none;}
+    .micbtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--color-text-tertiary);display:flex;align-items:center;user-select:none;transition:color .15s;}
+    .micbtn:hover{color:var(--color-text-secondary);}
+    .micbtn.on{color:#1D9E75;animation:micpulse .7s infinite;}
+    .csend{padding:0 11px;height:26px;border-radius:var(--border-radius-md);background:#1D9E75;border:none;cursor:pointer;color:white;font-size:11px;font-weight:500;font-family:var(--font-sans);}
+    .bldg{padding:28px 0;display:flex;align-items:center;gap:5px;}
+    .bldot{width:5px;height:5px;border-radius:50%;background:#1D9E75;}
+    .bldg span{font-size:11px;color:var(--color-text-tertiary);margin-left:5px;}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <span class="brand">Valt <em>OS</em></span>
+      <div class="tsep"></div>
+      <span class="tni on" id="tni-brief" onclick="go('brief')">brief</span>
+      <span class="tni" id="tni-deals" onclick="go('deals')">deals</span>
+      <span class="tni" id="tni-network" onclick="go('network')">network</span>
+      <span class="tni" id="tni-docs" onclick="go('lp-draft')">records</span>
+      <div class="tspc"></div>
+      <div class="alive"><div class="alit"></div>intelligence active</div>
+      <div class="av">RC</div>
+    </div>
+    <div class="jbar">
+      <div class="bc" id="bc"></div>
+      <div class="jrow">
+        <div class="jdot"></div>
+        <div class="jtxt">
+          <div class="jlbl">Valt</div>
+          <div class="jstmt" id="jstmt">Tuesday. Three decisions before Friday. Meridian is your critical path.</div>
+          <div class="jsub" id="jsub">12 network signals processed, 2 actionable today. $48M in active flow. One window closing.</div>
+        </div>
+      </div>
+    </div>
+    <div class="canvas" id="canvas"></div>
+    <div class="cmdbar">
+      <div class="chips" id="chips"></div>
+      <div class="irow">
+        <div class="iwrap">
+          <input class="cinput" id="maininput" placeholder="Ask anything or give a command…" onkeydown="if(event.key==='Enter')handleCmd()"/>
+          <span class="micbtn" id="micbtn" onclick="toggleMic()" title="Talk">
+            <svg width="12" height="14" viewBox="0 0 12 16" fill="none">
+              <rect x="3.5" y="0.5" width="5" height="8" rx="2.5" fill="currentColor"/>
+              <path d="M1 8C1 10.761 3.239 13 6 13C8.761 13 11 10.761 11 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+              <line x1="6" y1="13" x2="6" y2="15" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              <line x1="3.5" y1="15" x2="8.5" y2="15" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </div>
+        <button class="csend" onclick="handleCmd()">send</button>
+      </div>
+    </div>
+  </div>
+  <script>
+const MISSED=[{name:'GreenHarbor',sector:'climate',mago:14,perf:340,note:'Cited "market too early." Sector inflected 4 months after your pass.'},{name:'ClearPath FinTech',sector:'fintech',mago:13,perf:180,note:'Passed to pursue a competing term sheet that closed 40% lower.'},{name:'DataBridge',sector:'infra',mago:10,perf:120,note:'Valuation concern at $85M. Series B priced at $260M eight months later.'},{name:'NovaTech',sector:'fintech',mago:8,perf:95,note:'Team risk flag. Founder team proved itself by Q3 2025.'},{name:'MedFlow',sector:'healthcare',mago:7,perf:85,note:'Outside thesis at pass date. Sector now directly in-scope.'},{name:'FinEdge',sector:'fintech',mago:6,perf:65,note:'Margin concern. Revenue doubled in subsequent 6 months.'},{name:'ClimateCore',sector:'climate',mago:5,perf:-22,note:'Regulatory risk materialized Q1 2026. Correct pass.'},{name:'BioNova',sector:'healthcare',mago:4,perf:-8,note:'Phase II trial data mixed. Correct pass.'}];
+let mt=18,ms='all',mCI=null,aCI=null;
+function fm(){return MISSED.filter(d=>d.mago<=mt&&(ms==='all'||d.sector===ms));}
+function pc(p){return p>100?'#D85A30':p>50?'#EF9F27':p>=0?'#888780':'#5DCAA5';}
+function dk(){return window.matchMedia('(prefers-color-scheme:dark)').matches;}
+function co(){return{gc:dk()?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)',tc:dk()?'rgba(255,255,255,0.28)':'rgba(0,0,0,0.28)'}}
+function rmc(){
+  if(!window.Chart){setTimeout(rmc,150);return;}
+  const c=document.getElementById('mc');if(!c)return;
+  if(mCI){mCI.destroy();mCI=null;}
+  const d=fm().sort((a,b)=>b.perf-a.perf),o=co();
+  mCI=new Chart(c,{type:'bar',data:{labels:d.map(x=>x.name),datasets:[{data:d.map(x=>x.perf),backgroundColor:d.map(x=>pc(x.perf)),borderRadius:2,borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const x=d[ctx.dataIndex];return` ${x.perf>0?'+':''}${x.perf}%  · ${x.note}`;}},backgroundColor:'rgba(18,18,18,0.93)',titleFont:{size:11},bodyFont:{size:10},padding:8,cornerRadius:4}},scales:{x:{grid:{color:o.gc},ticks:{color:o.tc,font:{size:9},callback:v=>`${v>0?'+':''}${v}%`},border:{display:false}},y:{grid:{display:false},ticks:{color:o.tc,font:{size:10,weight:'500'}},border:{display:false}}}}});
+}
+function smf(t,v){
+  if(t==='time')mt=v;else ms=v;
+  document.querySelectorAll(`.cbtn[data-type="${t}"]`).forEach(b=>b.classList.remove('on'));
+  document.querySelector(`.cbtn[data-type="${t}"][data-val="${v}"]`).classList.add('on');
+  rmc();
+}
+const ALLOC=[{sector:'FinTech',deals:5,value:48,color:'#378ADD'},{sector:'Infrastructure',deals:3,value:38,color:'#888780'},{sector:'Climate',deals:4,value:29,color:'#1D9E75'},{sector:'Healthcare',deals:2,value:18,color:'#7F77DD'}];
+function rac(){
+  if(!window.Chart){setTimeout(rac,150);return;}
+  const c=document.getElementById('ac');if(!c)return;
+  if(aCI){aCI.destroy();aCI=null;}
+  const o=co();
+  aCI=new Chart(c,{type:'bar',data:{labels:ALLOC.map(d=>`${d.sector} (${d.deals})`),datasets:[{data:ALLOC.map(d=>d.value),backgroundColor:ALLOC.map(d=>d.color),borderRadius:2,borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`  $${ctx.raw}M committed`}},backgroundColor:'rgba(18,18,18,0.93)',padding:8,cornerRadius:4},scales:{x:{grid:{color:o.gc},ticks:{color:o.tc,font:{size:9},callback:v=>`$${v}M`},border:{display:false}},y:{grid:{display:false},ticks:{color:o.tc,font:{size:10,weight:'500'}},border:{display:false}}}}});
+}
+const PNL=[{s:'Revenue'},{l:'Management fees',v:['$1,250','$1,280','$1,310','$1,340'],tr:'↑ +7%',tc:'tg'},{l:'Performance fees',v:['—','$180','—','$420'],tr:'lumpy',tc:'tm'},{tot:1,l:'Total revenue',v:['$1,250','$1,460','$1,310','$1,760'],tr:'↑ +41%',tc:'tg'},{s:'Operating expenses'},{l:'Personnel',v:['$680','$680','$700','$720'],tr:'↑ +6%',tc:'ta'},{l:'Technology & data',v:['$145','$145','$152','$152'],tr:'↑ +5%',tc:'ta'},{l:'Office & admin',v:['$88','$88','$90','$90'],tr:'↑ +2%',tc:'tm'},{tot:1,l:'Total OpEx',v:['$913','$913','$942','$962'],tr:'↑ +5%',tc:'tm'},{s:'Profitability'},{e:1,l:'EBITDA',v:['$337','$547','$368','$798'],tr:'↑ +137%',tc:'tg'},{m:1,l:'EBITDA margin',v:['27%','37%','28%','45%'],tr:'+18pp',tc:'tg'},{tot:1,l:'Net income',v:['$260','$428','$285','$629'],tr:'↑ +142%',tc:'tg'}];
+function pnlT(){const h=`<tr><th style="text-align:left;">($ thousands)</th><th>Q1 2025</th><th>Q2 2025</th><th>Q3 2025</th><th>Q4 2025</th><th>trend</th></tr>`;const r=PNL.map((x,i)=>{const d=`animation-delay:${i*18}ms;`;if(x.s)return`<tr class="ps ai" style="${d}"><td colspan="6">${x.s}</td></tr>`;const cl=x.e?'pe':x.m?'pm':x.tot?'ptot':'';return`<tr class="${cl} ai" style="${d}"><td>${x.l}</td>${x.v.map(v=>`<td>${v}</td>`).join('')}<td class="${x.tc}">${x.tr}</td></tr>`;}).join('');return`<table class="pt">${h}${r}</table>`;}
+let micIdx=0;
+const MIC_CMDS=['show me our P&L for the past 4 quarters','show me deals I passed on in the last 18 months','show me deal allocation by sector'];
+let micTimer=null;
+function toggleMic(){
+  const btn=document.getElementById('micbtn'),inp=document.getElementById('maininput');
+  if(micTimer){clearTimeout(micTimer);micTimer=null;btn.classList.remove('on');inp.placeholder='Ask anything or give a command…';return;}
+  btn.classList.add('on');inp.placeholder='listening…';inp.value='';
+  micTimer=setTimeout(()=>{
+    const cmd=MIC_CMDS[micIdx%MIC_CMDS.length];micIdx++;
+    inp.value=cmd;btn.classList.remove('on');inp.placeholder='Ask anything or give a command…';micTimer=null;
+    setTimeout(handleCmd,420);
+  },1500);
+}
+function building(){return`<div class="bldg"><div class="bldot" style="animation:pulse .6s infinite;"></div><div class="bldot" style="animation:pulse .6s .15s infinite;"></div><div class="bldot" style="animation:pulse .6s .3s infinite;"></div><span>constructing view…</span></div>`;}
+function ha(l,s,c){return`<span class="ha${c?' '+c:''}" onclick="go('${s}')">${l}</span>`;}
+function zone(lb,rows,ac){return`<div class="zone${ac?' '+ac:''}"><div class="zlbl">${lb}</div>${rows}</div>`;}
+function hrow(p,s,acts){return`<div class="hrow"><div class="hdata"><div class="hp">${p}</div><div class="hs">${s}</div></div><div class="hacts">${acts||''}</div></div>`;}
+function srow(dc,p,s,acts){return`<div class="srow"><div class="sdot ${dc}" style="margin-top:5px;"></div><div class="srdata"><div class="srp">${p}</div><div class="srs">${s}</div></div><div class="hacts">${acts||''}</div></div>`;}
+function fbar(l,pct,col,amt){return`<div class="frow"><div class="fl">${l}</div><div class="fw"><div class="pbar"><div class="pbf" style="width:${pct}%;background:${col};"></div></div></div><div class="fa">${amt}</div></div>`;}
+function cecho(txt){return`<div class="cecho ai"><span class="celbl">command</span><span class="cetxt">"${txt}"</span></div>`;}
+function lgnd(items){return`<div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;">${items.map(([c,l])=>`<span style="font-size:9px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:3px;"><span style="width:7px;height:7px;border-radius:1px;background:${c};display:inline-block;"></span>${l}</span>`).join('')}</div>`;}
+const CV={
+  brief:()=>`<div class="sstrip"><div class="sstat"><div class="ssn">3</div><div class="ssl">decisions now</div></div><div class="sstat"><div class="ssn">$48M</div><div class="ssl">in motion</div></div><div class="sstat"><div class="ssn">12</div><div class="ssl">network signals</div></div><div class="sstat"><div class="ssn ssn-r">47d</div><div class="ssl">CPPIB silent</div></div></div>${zone('Decisions — ranked by consequence',hrow('Meridian Capital · $18M Series B','Term sheet expires Friday · Marcus Chen viewed deck 3× · 3 co-investors ready',ha('deal room','deal-meridian','ha-r')+ha('review TS','term-sheet'))+hrow('CPPIB · LP update overdue','47 days no contact · relationship at risk · draft ready',ha('review draft','lp-draft','ha-r'))+hrow('Apex co-invest · $8M · decide by Friday','FinTech Series A · Sarah Chen lead · window closing',ha('decide','deals','ha-a'))+hrow('3 inbound submissions · first pass needed','GreenHarbor screened as strong thesis match',ha('review','deals')),'zone-on')}${zone('Live signals',srow('sd-a','James Morrison seeking co-investors · SpaceX secondary · $5M min','3 Valt members in',ha('express interest','network','ha-a'))+srow('sd-p','BlackRock PE Director joined Valt · 2nd-degree via Sarah Chen','Auto-intro available',ha('intro','network'))+srow('sd-g','Origin Partners $240M fund close · Michael Tanaka','7-day warm window',ha('reach out','network'))+srow('sd-b','3 connections active in healthcare infra','Sector on your watchlist',''),'')}${zone('Flow in motion',fbar('Meridian Capital Series B','78','#1D9E75','$18M')+fbar('NovaBridge Infrastructure II','44','#378ADD','$22M')+fbar('Apex FinTech co-invest','28','#EF9F27','$8M'),'')}`,
+  deals:()=>`<div class="sstrip"><div class="sstat"><div class="ssn">4</div><div class="ssl">open deals</div></div><div class="sstat"><div class="ssn">$51.5M</div><div class="ssl">in motion</div></div><div class="sstat"><div class="ssn">2</div><div class="ssl">windows closing</div></div><div class="sstat"><div class="ssn">1</div><div class="ssl">room built</div></div></div>${zone('Active pipeline',hrow('Meridian Capital · Series B · FinTech','Term sheet in hand · expires Friday · 78%',ha('open room','deal-meridian')+ha('term sheet','term-sheet'))+hrow('NovaBridge Infrastructure Fund II · Real Assets','Diligence · 44% · deal room built',ha('open room','deal-meridian'))+hrow('Apex FinTech Series A · co-invest','Decision needed · closes Friday',ha('decide','deal-meridian','ha-a'))+hrow('GreenHarbor · Climate Tech Seed · inbound','Strong thesis match · first look',ha('review','deal-meridian')),'zone-on')}`,
+  'deal-meridian':()=>`<div class="deal-hdr-row"><div class="dlogo">MC</div><div><div class="dhname">Meridian Capital</div><div class="dhmeta">FinTech infrastructure · Series B · San Francisco</div></div><div class="dhamt"><div class="dhamtn">$18M</div><div class="dhamts">term sheet received</div></div></div>${zone('Deal room',hrow('Pitch deck · AI summary ready','28 slides · 3 views by Marcus Chen',ha('brief','deal-meridian'))+hrow('Diligence memo · auto-generated','2 red flags · 4 strengths',ha('open','deal-meridian'))+hrow('Term sheet · 2 non-market clauses flagged','Anti-dilution + board seat · push back before Thursday',ha('review','term-sheet','ha-r')+ha('draft counter','draft-counter','ha-a'))+hrow('Co-investors · 3 matched from your network','Infra exposure · LP relationships',ha('intro','network')),'zone-on')}${zone('Timeline',hrow('Deck received + AI summary complete','8 days ago','')+hrow('First call with Marcus Chen','5 days ago · warm','')+hrow('Term sheet received · 2 flags auto-identified','2 days ago','')+hrow('Counter or sign — expires Friday','→ action required',ha('draft counter','draft-counter','ha-r')),'zone-warn')}`,
+  'term-sheet':()=>`<div class="r2"><div>${zone('Non-market clauses',`<div class="flagz fzr"><div class="fzt">Full ratchet anti-dilution</div><div class="fzb">Market is broad-based weighted average. Full ratchet misaligns in a down round. They will move.</div></div><div class="flagz fzr"><div class="fzt">Board seat for $18M check</div><div class="fzb">Market is observer rights at this check size. Same access, less overhead.</div></div>`,'zone-urg')}${zone('Favorable — protect these',`<div class="flagz fzg"><div class="fzt">1× non-participating liquidation</div><div class="fzb">Clean, founder-friendly. Do not trade this.</div></div><div class="flagz fzg"><div class="fzt">60% common required for drag-along</div><div class="fzb">Above-market protection. Keep it.</div></div>`,'zone-on')}</div><div>${zone('Benchmark · 12 comparable Series B deals',fbar('Weighted avg anti-dilution','83','#1D9E75','83%')+'<div style="height:4px;"></div>'+fbar('Board seat threshold avg check','60','#378ADD','$28M avg')+'<div style="height:4px;"></div>'+fbar('Non-participating liq. pref','71','#1D9E75','71%'),'')}<div style="margin-top:10px;padding:8px 10px;background:#FAEEDA;border-radius:var(--border-radius-md);"><div style="font-size:11px;color:var(--color-text-primary);line-height:1.5;margin-bottom:6px;">Counter by Thursday. Push on anti-dilution and board seat. Hold the liq. preference.</div><span class="ha ha-a" onclick="go('draft-counter')">draft counter →</span></div></div></div>`,
+  'draft-counter':()=>`${zone('Counter — ready to send or edit','','zone-on')}<div class="email-wrap"><div class="ef"><div class="eflbl">To</div><div class="efval">marcus.chen@meridiancapital.com</div></div><div class="ef"><div class="eflbl">Subject</div><div class="efval">Re: Meridian Capital Series B — Two Points Before We Sign</div></div><div class="ebody">Marcus,\n\nThank you for the term sheet. We're aligned on the core economics and moving quickly. Two points before we countersign:\n\n1. Anti-dilution. We need broad-based weighted average rather than full ratchet. Standard ask.\n\n2. Board composition. At an $18M check, observer rights rather than a full board seat. Same access, less overhead.\n\nEverything else works. No changes to the liq. preference and drag-along.\n\nThursday, 9–11am PT?\n\nRobert Cheung · Assured Asset Management</div><div class="eacts"><button class="esend">Send to Marcus Chen</button><button class="eedit">Edit</button></div></div>`,
+  network:()=>`<div class="sstrip"><div class="sstat"><div class="ssn">47</div><div class="ssl">members</div></div><div class="sstat"><div class="ssn">8</div><div class="ssl">reach windows</div></div><div class="sstat"><div class="ssn">3</div><div class="ssl">co-invest opps</div></div><div class="sstat"><div class="ssn">2nd</div><div class="ssl">to Blackstone</div></div></div>${zone('Contacts — sorted by signal strength',hrow('Sarah Chen · Apex Capital Partners · MD','Posted 7d ago · bridge to Blackstone · co-invested 2022',ha('find path','network-blackstone')+ha('message','intro-draft'))+hrow('James Morrison · Morrison Family Office','SpaceX secondary open · viewed your profile twice',ha('co-invest','network','ha-a'))+hrow('Michael Tanaka · Origin Partners','$240M fund close · 7-day warm window',ha('reach out','network'))+hrow('CPPIB · LP contact','47 days no contact · relationship at risk',ha('LP update','lp-draft','ha-r'))+hrow('BlackRock PE Director · new member','2nd-degree via Sarah Chen',ha('intro','intro-draft')),'zone-on')}`,
+  'network-blackstone':()=>`${zone('Path to Kevin Walsh · Blackstone PE · 2 hops',`<div class="hrow"><div class="hdata"><div style="display:flex;align-items:center;gap:8px;"><div class="pathav" style="background:#EEEDFE;color:#3C3489;">RC</div><div class="pinfo"><div class="pnm">Robert Cheung</div><div class="prl">Assured Asset Management</div></div><span class="pbadge">you</span></div></div></div><div class="pconn"><div class="pcline"></div>12-year relationship · strong signal</div><div class="hrow"><div class="hdata"><div style="display:flex;align-items:center;gap:8px;"><div class="pathav" style="background:#9FE1CB;color:#085041;">SC</div><div class="pinfo"><div class="pnm">Sarah Chen · Apex Capital</div><div class="prl">MD · ex-Goldman · posted 7 days ago</div></div><span class="pbadge">1st degree</span></div></div><div class="hacts">${ha('view','network')}</div></div><div class="pconn"><div class="pcline"></div>co-invested 2022 · strong · reach window open</div><div class="hrow"><div class="hdata"><div style="display:flex;align-items:center;gap:8px;"><div class="pathav" style="background:#B5D4F4;color:#0C447C;">KW</div><div class="pinfo"><div class="pnm">Kevin Walsh · Blackstone PE</div><div class="prl">VP Infrastructure & Real Assets</div></div><span class="pbadge">2nd degree</span></div></div></div>`,'zone-on')}${zone('Recommendation',`<div style="font-size:12px;color:var(--color-text-primary);line-height:1.5;margin-bottom:7px;">Ask Sarah now via NovaBridge as the hook. She posted 7 days ago — reach window open.</div><span class="ha ha-a" onclick="go('intro-draft')">draft intro now →</span>`,'zone-warn')}`,
+  'intro-draft':()=>`${zone('Intro request to Sarah Chen','','zone-on')}<div class="email-wrap"><div class="ef"><div class="eflbl">To</div><div class="efval">sarah.chen@apexcapital.com</div></div><div class="ef"><div class="eflbl">Subject</div><div class="efval">Quick ask — Kevin Walsh at Blackstone</div></div><div class="ebody">Sarah,\n\nHope things are good at Apex — saw your FinTech Series A update, looked like a strong close.\n\nQuick ask: I'm deep in diligence on NovaBridge Infrastructure Fund II — $400M hard cap, mid-market infra. I think it could be a natural co-invest conversation for Blackstone's infra team.\n\nWould you be comfortable introducing me to Kevin Walsh? Happy to send a one-pager first.\n\nHappy to return the favour anytime.\n\nRobert</div><div class="eacts"><button class="esend">Send to Sarah Chen</button><button class="eedit">Edit</button></div></div>`,
+  'lp-draft':()=>`${zone('CPPIB · 47 days no contact · auto-drafted from portfolio data','','zone-warn')}<div class="email-wrap"><div class="ef"><div class="eflbl">To</div><div class="efval">privateequity@cppib.com</div></div><div class="ef"><div class="eflbl">Subject</div><div class="efval">Assured Asset Management — Q1 2026 Portfolio Update</div></div><div class="ebody">Team,\n\nApologies for the delay — below is our Q1 2026 summary.\n\nPortfolio: +8.3% Q1. GreenHarbor Climate Tech (+22%) and NovaBridge Infrastructure (+14%). Meridian Capital flat pending Q2 Series B close.\n\nNew activity: NovaBridge Fund II ($22M, term sheet received) and GreenHarbor follow-on ($3.5M, IC in May).\n\nI'd value a brief call to align on your infra and climate allocation appetite ahead of our next fund.\n\nRobert Cheung · Assured Asset Management</div><div class="eacts"><button class="esend">Send to CPPIB</button><button class="eedit">Edit</button><button class="eedit" style="color:#1D9E75;">Draft all 4 LPs</button></div></div>`,
+  'missed-deals':()=>`${cecho("show me all deals I passed on and how they're performing in the last 18 months")}<div class="cs ai"><div class="ccr"><span class="clbl">Period</span><span class="cbtn on" data-type="time" data-val="18" onclick="smf('time',18)">18 months</span><span class="cbtn" data-type="time" data-val="12" onclick="smf('time',12)">12 months</span><span class="cbtn" data-type="time" data-val="6" onclick="smf('time',6)">6 months</span><div class="csep"></div><span class="clbl">Sector</span><span class="cbtn on" data-type="sector" data-val="all" onclick="smf('sector','all')">all</span><span class="cbtn" data-type="sector" data-val="fintech" onclick="smf('sector','fintech')">fintech</span><span class="cbtn" data-type="sector" data-val="climate" onclick="smf('sector','climate')">climate</span><span class="cbtn" data-type="sector" data-val="healthcare" onclick="smf('sector','healthcare')">healthcare</span><span class="cbtn" data-type="sector" data-val="infra" onclick="smf('sector','infra')">infra</span></div><div class="cw"><canvas id="mc"></canvas></div>${lgnd([['#D85A30','significant miss'],['#EF9F27','notable miss'],['#888780','marginal'],['#5DCAA5','right call']])}</div>${zone('Top misses — with original pass rationale',MISSED.filter(d=>d.perf>0).sort((a,b)=>b.perf-a.perf).slice(0,3).map(d=>`<div class="mr"><div class="mperf" style="color:${pc(d.perf)};">+${d.perf}%</div><div><div class="mname">${d.name} <span class="mtag">${d.sector}</span></div><div class="mnote">${d.note}</div></div></div>`).join(''),'zone-urg')}`,
+  pnl:()=>`${cecho('show me our P&L for the past 4 quarters')}<div class="cs ai" style="overflow-x:auto;">${pnlT()}</div><div class="ai" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:4px;"><div class="pig"><div class="pt2">EBITDA expansion is the headline</div><div class="pb">Margin grew from 27% to 45% over the year — 1,800 basis points. Performance fee quarters (Q2, Q4) carried the margins.</div></div><div class="pia"><div class="pt2">Two cost lines to watch</div><div class="pb">Personnel (+6%) and technology (+5%) outpacing management fee growth. Flag if AUM growth flattens — largely fixed costs.</div></div></div>`,
+  allocation:()=>`${cecho('show me deal allocation by sector')}<div class="cs ai"><div class="cw"><canvas id="ac"></canvas></div><div style="margin-top:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">${ALLOC.map(d=>`<div style="text-align:center;"><div style="font-size:16px;font-weight:500;color:var(--color-text-primary);">$${d.value}M</div><div style="font-size:9px;color:var(--color-text-tertiary);margin-top:1px;">${d.sector} · ${d.deals} deals</div><div style="height:2px;background:${d.color};border-radius:1px;margin-top:5px;"></div></div>`).join('')}</div></div>${zone('Portfolio read',`<div style="font-size:12px;color:var(--color-text-primary);line-height:1.6;">FinTech is your dominant concentration at 36% of committed capital. Infrastructure trending up. <span style="color:#854F0B;">Climate is at 22%, below your stated 25% target.</span> Consider GreenHarbor follow-on to close that gap.</div>`,'zone-warn')}`
+};
+const ST={brief:{nav:'brief',stmt:'Tuesday. Three decisions before Friday. Meridian is your critical path.',sub:'12 network signals processed, 2 actionable today. $48M in active flow. One window closing.',back:null,crumbs:[],chips:['active deals','who knows Blackstone?','CPPIB update','what did I miss?','show me P&L','sector allocation']},deals:{nav:'deals',stmt:'Four deals open. Meridian closest to close. NovaBridge most complex — room built.',sub:'$51.5M total. Apex window closes Friday.',back:'brief',crumbs:['Deal Flow'],chips:['Meridian deal room','what did I miss?','sector allocation']},'deal-meridian':{nav:'deals',stmt:'Meridian Capital. $18M Series B. Marcus Chen has viewed the deck three times this week.',sub:'Term sheet in hand. Two points need attention before you counter.',back:'deals',crumbs:['Deal Flow','Meridian Capital'],chips:['review term sheet','find co-investors']},'term-sheet':{nav:'deals',stmt:'Two clauses are non-market. Push back on both before Thursday.',sub:'The favorable terms are worth protecting.',back:'deal-meridian',crumbs:['Deal Flow','Meridian','Term Sheet'],chips:['draft counter']},'draft-counter':{nav:'deals',stmt:'Counter drafted. Held the favorable terms. Pushed back on the two non-market clauses.',sub:'Firm but constructive. Ready to send or edit.',back:'term-sheet',crumbs:['Deal Flow','Meridian','Draft Counter'],chips:['back to brief']},network:{nav:'network',stmt:'47 members in your network. Eight are in a reach window right now.',sub:'Strongest path: Blackstone PE via Sarah Chen.',back:'brief',crumbs:['Network'],chips:['who knows Blackstone?']},'network-blackstone':{nav:'network',stmt:'Kevin Walsh. VP Infrastructure at Blackstone. Two hops. Sarah Chen is your bridge.',sub:'She posted 7 days ago — reach window open.',back:'network',crumbs:['Network','Blackstone PE Path'],chips:['draft intro request']},'intro-draft':{nav:'network',stmt:'Intro request drafted to Sarah Chen. Kevin Walsh has a reason to take the call.',sub:'NovaBridge is the hook.',back:'network-blackstone',crumbs:['Network','Blackstone','Intro'],chips:['back to brief']},'lp-draft':{nav:'docs',stmt:'CPPIB update drafted. 47 days of portfolio movement in a 3-minute read.',sub:'Four other LPs also overdue.',back:'brief',crumbs:['Records','LP Updates','CPPIB Q1 2026'],chips:['back to brief']},'missed-deals':{nav:'deals',stmt:'Seven deals you passed on in the last 18 months. Three are significantly outperforming your current portfolio.',sub:'GreenHarbor is your most notable miss — up 340%. You cited "market too early." The sector inflected 4 months later.',back:'brief',crumbs:['Intelligence','Missed Deal Analysis'],chips:['back to brief','active deals','sector allocation']},pnl:{nav:'docs',stmt:'Four quarters of P&L. EBITDA expanded from 27% to 45% margin. Two cost lines to watch.',sub:'Performance fee quarters carried Q2 and Q4. Management fee run-rate growing at 7% annually.',back:'brief',crumbs:['Records','P&L · Last 4 Quarters'],chips:['back to brief','what did I miss?']},allocation:{nav:'deals',stmt:'Deal allocation by sector. FinTech is your dominant concentration at 36% of committed capital.',sub:'Climate is underweight at 22% vs your 25% target. Infrastructure trending up.',back:'brief',crumbs:['Intelligence','Sector Allocation'],chips:['back to brief','active deals','what did I miss?']}};
+const CM={'active deals':'deals','who knows Blackstone?':'network-blackstone','CPPIB update':'lp-draft','what did I miss?':'missed-deals','show me P&L':'pnl','sector allocation':'allocation','Meridian deal room':'deal-meridian','review term sheet':'term-sheet','find co-investors':'network','draft counter':'draft-counter','draft intro request':'intro-draft','back to brief':'brief','back to network':'network','back to deal room':'deal-meridian'};
+const AI_VIEWS=['missed-deals','pnl','allocation'];
+function go(k){
+  if(!ST[k])return;
+  const s=ST[k];
+  document.getElementById('jstmt').textContent=s.stmt;
+  document.getElementById('jsub').textContent=s.sub;
+  const bc=document.getElementById('bc');
+  if(s.back&&s.crumbs.length){bc.style.display='block';bc.innerHTML=`<span class="bback" onclick="go('${s.back}')">← ${s.crumbs.join(' / ')}</span>`;}
+  else bc.style.display='none';
+  document.querySelectorAll('.tni').forEach(e=>e.classList.remove('on'));
+  const tn=document.getElementById('tni-'+s.nav);if(tn)tn.classList.add('on');
+  const chips=s.chips.map(c=>`<span class="chip" onclick="go('${CM[c]||'brief'}')">${c}</span>`).join('');
+  if(AI_VIEWS.includes(k)){
+    document.getElementById('canvas').innerHTML=building();
+    document.getElementById('chips').innerHTML='';
+    setTimeout(()=>{
+      document.getElementById('canvas').innerHTML=CV[k]?CV[k]():'';
+      document.getElementById('chips').innerHTML=chips;
+      if(k==='missed-deals')setTimeout(rmc,60);
+      if(k==='allocation')setTimeout(rac,60);
+    },680);
+  } else {
+    document.getElementById('canvas').innerHTML=CV[k]?CV[k]():'<div style="padding:16px;font-size:11px;color:var(--color-text-tertiary);">Coming soon.</div>';
+    document.getElementById('chips').innerHTML=chips;
+  }
+}
+function handleCmd(){
+  const inp=document.getElementById('maininput');
+  const v=inp.value.trim().toLowerCase();
+  if(!v)return;inp.value='';
+  if(v.includes('p&l')||v.includes('pnl')||v.includes('profit')||v.includes('quarter')||v.includes('financials'))go('pnl');
+  else if(v.includes('miss')||v.includes('pass'))go('missed-deals');
+  else if(v.includes('sector')||v.includes('alloc')||v.includes('breakdown')||v.includes('concentration'))go('allocation');
+  else if(v.includes('deal'))go('deals');
+  else if(v.includes('blackstone')||v.includes('who know'))go('network-blackstone');
+  else if(v.includes('network'))go('network');
+  else if(v.includes('lp')||v.includes('cppib'))go('lp-draft');
+  else if(v.includes('brief')||v.includes('pulse'))go('brief');
+}
+go('brief');
+  </script>
+</body>
+</html>
