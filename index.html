@@ -19,27 +19,18 @@
       --border-radius-lg: 12px;
       --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
     }
-    [data-theme="dark"] {
-      --color-background-primary: #1c1c1a;
-      --color-background-secondary: #252522;
-      --color-background-tertiary: #2e2e2b;
-      --color-text-primary: #f0efe8;
-      --color-text-secondary: #a0a09a;
-      --color-text-tertiary: #686862;
-      --color-border-tertiary: rgba(255,255,255,0.08);
-      --color-border-secondary: rgba(255,255,255,0.14);
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1c1c1a;
+        --color-background-secondary: #252522;
+        --color-background-tertiary: #2e2e2b;
+        --color-text-primary: #f0efe8;
+        --color-text-secondary: #a0a09a;
+        --color-text-tertiary: #686862;
+        --color-border-tertiary: rgba(255,255,255,0.08);
+        --color-border-secondary: rgba(255,255,255,0.14);
+      }
     }
-    [data-theme="dark"] .fzr{background:#3D1F1F;}.fzr .fzt{color:#E24B4A;}.fzr .fzb{color:#E8807F;}
-    [data-theme="dark"] .fzg{background:#0F2E24;}.fzg .fzt{color:#5DCAA5;}.fzg .fzb{color:#7EDBB8;}
-    [data-theme="dark"] .pig{background:#0F2E24;}
-    [data-theme="dark"] .pig .pt2{color:#5DCAA5;}
-    [data-theme="dark"] .pig .pb{color:#7EDBB8;}
-    [data-theme="dark"] .pia{background:#2E2410;}
-    [data-theme="dark"] .pia .pt2{color:#EFC06E;}
-    [data-theme="dark"] .pia .pb{color:#D4A54E;}
-    [data-theme="dark"] .av{background:#2E2B45;color:#A9A3E0;}
-    [data-theme="dark"] .ha-r{color:#E8807F;}[data-theme="dark"] .ha-r:hover{color:#F0A5A5;}
-    [data-theme="dark"] .ha-a{color:#D4A54E;}[data-theme="dark"] .ha-a:hover{color:#EFC06E;}
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
     body {
@@ -66,15 +57,6 @@
     .alive{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--color-text-tertiary);}
     .alit{width:5px;height:5px;border-radius:50%;background:#1D9E75;animation:pulse 2.4s infinite;}
     .av{width:18px;height:18px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:500;color:#3C3489;margin-left:4px;}
-    .theme-toggle{
-      display:flex;align-items:center;justify-content:center;
-      width:22px;height:22px;border-radius:50%;cursor:pointer;
-      background:var(--color-background-secondary);border:none;
-      color:var(--color-text-tertiary);margin-left:6px;
-      transition:background .2s,color .2s;
-    }
-    .theme-toggle:hover{color:var(--color-text-secondary);}
-    .theme-toggle svg{width:12px;height:12px;}
     .jbar{padding:12px 16px 10px;border-bottom:.5px solid var(--color-border-tertiary);flex-shrink:0;}
     .bc{font-size:10px;color:var(--color-text-tertiary);margin-bottom:5px;display:none;}
     .bback{color:#1D9E75;cursor:pointer;}
@@ -208,19 +190,6 @@
       <span class="tni" id="tni-docs" onclick="go('lp-draft')">records</span>
       <div class="tspc"></div>
       <div class="alive"><div class="alit"></div>intelligence active</div>
-      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle light/dark mode">
-        <svg id="themeIcon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="8" cy="8" r="3.5" stroke="currentColor" stroke-width="1.2"/>
-          <line x1="8" y1="1" x2="8" y2="3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="8" y1="13" x2="8" y2="15" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="1" y1="8" x2="3" y2="8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="13" y1="8" x2="15" y2="8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="3.05" y1="3.05" x2="4.46" y2="4.46" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="11.54" y1="11.54" x2="12.95" y2="12.95" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="3.05" y1="12.95" x2="4.46" y2="11.54" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="11.54" y1="4.46" x2="12.95" y2="3.05" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-        </svg>
-      </button>
       <div class="av">RC</div>
     </div>
     <div class="jbar">
@@ -254,35 +223,11 @@
     </div>
   </div>
   <script>
-/* ── Theme toggle ── */
-const SUN_SVG=`<svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3.5" stroke="currentColor" stroke-width="1.2"/><line x1="8" y1="1" x2="8" y2="3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="8" y1="13" x2="8" y2="15" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="1" y1="8" x2="3" y2="8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="13" y1="8" x2="15" y2="8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="3.05" y1="3.05" x2="4.46" y2="4.46" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="11.54" y1="11.54" x2="12.95" y2="12.95" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="3.05" y1="12.95" x2="4.46" y2="11.54" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="11.54" y1="4.46" x2="12.95" y2="3.05" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`;
-const MOON_SVG=`<svg viewBox="0 0 16 16" fill="none"><path d="M13.5 9.5a5.5 5.5 0 01-7-7A5.5 5.5 0 108 14a5.48 5.48 0 005.5-4.5z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-
-function getTheme(){
-  const saved=localStorage.getItem('valt-theme');
-  if(saved)return saved;
-  return window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
-}
-function applyTheme(t){
-  document.documentElement.setAttribute('data-theme',t);
-  document.getElementById('themeToggle').innerHTML=t==='dark'?SUN_SVG:MOON_SVG;
-  // re-render active charts if present
-  if(mCI)rmc();
-  if(aCI)rac();
-}
-function toggleTheme(){
-  const cur=document.documentElement.getAttribute('data-theme')||'light';
-  const next=cur==='dark'?'light':'dark';
-  localStorage.setItem('valt-theme',next);
-  applyTheme(next);
-}
-applyTheme(getTheme());
-
 const MISSED=[{name:'GreenHarbor',sector:'climate',mago:14,perf:340,note:'Cited "market too early." Sector inflected 4 months after your pass.'},{name:'ClearPath FinTech',sector:'fintech',mago:13,perf:180,note:'Passed to pursue a competing term sheet that closed 40% lower.'},{name:'DataBridge',sector:'infra',mago:10,perf:120,note:'Valuation concern at $85M. Series B priced at $260M eight months later.'},{name:'NovaTech',sector:'fintech',mago:8,perf:95,note:'Team risk flag. Founder team proved itself by Q3 2025.'},{name:'MedFlow',sector:'healthcare',mago:7,perf:85,note:'Outside thesis at pass date. Sector now directly in-scope.'},{name:'FinEdge',sector:'fintech',mago:6,perf:65,note:'Margin concern. Revenue doubled in subsequent 6 months.'},{name:'ClimateCore',sector:'climate',mago:5,perf:-22,note:'Regulatory risk materialized Q1 2026. Correct pass.'},{name:'BioNova',sector:'healthcare',mago:4,perf:-8,note:'Phase II trial data mixed. Correct pass.'}];
 let mt=18,ms='all',mCI=null,aCI=null;
 function fm(){return MISSED.filter(d=>d.mago<=mt&&(ms==='all'||d.sector===ms));}
 function pc(p){return p>100?'#D85A30':p>50?'#EF9F27':p>=0?'#888780':'#5DCAA5';}
-function dk(){return document.documentElement.getAttribute('data-theme')==='dark';}
+function dk(){return window.matchMedia('(prefers-color-scheme:dark)').matches;}
 function co(){return{gc:dk()?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)',tc:dk()?'rgba(255,255,255,0.28)':'rgba(0,0,0,0.28)'}}
 function rmc(){
   if(!window.Chart){setTimeout(rmc,150);return;}
